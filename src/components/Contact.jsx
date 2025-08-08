@@ -6,57 +6,49 @@ const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Contact = () => {
   const [firstName, setFirstName] = useState("");
-  const [firstNameTouched, setFirstNameTouched] = useState(false);
-
   const [lastName, setLastName] = useState("");
-  const [lastNameTouched, setLastNameTouched] = useState(false);
-
   const [companyName, setCompanyName] = useState("");
-  const [companyNameTouched, setCompanyNameTouched] = useState(false);
-
   const [mobileNumber, setMobileNumber] = useState("");
-  const [mobileTouched, setMobileTouched] = useState(false);
-
   const [mailId, setMailId] = useState("");
-  const [mailTouched, setMailTouched] = useState(false);
-
   const [message, setMessage] = useState("");
-  const [messageTouched, setMessageTouched] = useState(false);
 
   const isFirstNameValid = nameRegex.test(firstName.trim());
-  const firstNameError = firstNameTouched && !isFirstNameValid
-    ? (firstName.trim() === "" ? "First Name is required" : "Only alphabets allowed")
-    : "";
+  const firstNameError =
+    firstName === ""
+      ? "First Name is required"
+      : !isFirstNameValid
+      ? "Only alphabets allowed"
+      : "";
 
   const isLastNameValid = nameRegex.test(lastName.trim());
-  const lastNameError = lastNameTouched && !isLastNameValid
-    ? (lastName.trim() === "" ? "Last Name is required" : "Only alphabets allowed")
-    : "";
+  const lastNameError =
+    lastName === ""
+      ? "Last Name is required"
+      : !isLastNameValid
+      ? "Only alphabets allowed"
+      : "";
 
   const isCompanyNameValid = companyName.trim() !== "";
-  const companyNameError = companyNameTouched && !isCompanyNameValid
-    ? "Company Name is required"
-    : "";
+  const companyNameError = companyName === "" ? "Company Name is required" : "";
 
   const isMobileValid = mobileRegex.test(mobileNumber);
   const mobileError =
-    mobileTouched && !isMobileValid
-      ? (mobileNumber === ""
-          ? "Mobile Number is required"
-          : "Enter valid 10 digit number starting with 6-9")
+    mobileNumber === ""
+      ? "Mobile Number is required"
+      : !isMobileValid
+      ? "Enter valid 10 digit number starting with 6-9"
       : "";
 
   const isMailIdValid = emailRegex.test(mailId);
   const mailError =
-    mailTouched && !isMailIdValid
-      ? (mailId === ""
-          ? "Email is required"
-          : "Enter a valid email address")
+    mailId === ""
+      ? "Email is required"
+      : !isMailIdValid
+      ? "Enter a valid email address"
       : "";
 
   const isMessageValid = message.trim() !== "";
-  const messageError =
-    messageTouched && !isMessageValid ? "Message cannot be empty" : "";
+  const messageError = message === "" ? "Message cannot be empty" : "";
 
   const isFormValid =
     isFirstNameValid &&
@@ -66,32 +58,23 @@ const Contact = () => {
     isMailIdValid &&
     isMessageValid;
 
-  const inputClass = (isValid, touched) =>
+  const inputClass = (error) =>
     `border px-3 py-2 rounded-md focus:ring-2 focus:outline-none text-sm border-black focus:ring-[#CB6B2C]/30 ${
-      touched && !isValid ? "border-red-500 focus:ring-red-300" : ""
+      error ? "border-red-500 focus:ring-red-300" : ""
     }`;
 
-  const handleNameInput = (setter) => (e) => {
-    const value = e.target.value;
-    if (value === "" || nameRegex.test(value)) {
-      setter(value);
-    }
+  const handleNameInput = (setter, value) => {
+    if (value === "" || nameRegex.test(value)) setter(value);
   };
 
-  const handleMobileInput = (e) => {
-    let value = e.target.value.replace(/\D/g, "");
-    if (value.length > 10) value = value.slice(0, 10);
-    setMobileNumber(value);
+  const handleMobileInput = (value) => {
+    let num = value.replace(/\D/g, "");
+    if (num.length > 10) num = num.slice(0, 10);
+    setMobileNumber(num);
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setFirstNameTouched(true);
-    setLastNameTouched(true);
-    setCompanyNameTouched(true);
-    setMobileTouched(true);
-    setMailTouched(true);
-    setMessageTouched(true);
     if (!isFormValid) return;
     alert(`Submitted Details:
 
@@ -105,12 +88,19 @@ Message: ${message}
   };
 
   return (
-    <section className="bg-[#fafafa] py-10 px-4 sm:py-16 sm:px-8 lg:py-20" id="contact">
+    <section
+      className="bg-[#fafafa] py-10 px-4 sm:py-16 sm:px-8 lg:py-20"
+      id="contact"
+    >
       <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14 items-start">
         <div>
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-[#18184D] mb-2 sm:mb-4">Contact Us</h2>
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-[#18184D] mb-2 sm:mb-4">
+            Contact Us
+          </h2>
           <p className="text-gray-700 mb-4 sm:mb-6 text-base sm:text-lg">
-            Whether you run a small facility or manage a multi-site operation, we’re here to help you choose the right ESD monitoring solution for your needs.
+            Whether you run a small facility or manage a multi-site operation,
+            we’re here to help you choose the right ESD monitoring solution for
+            your needs.
           </p>
           <ul className="space-y-2 sm:space-y-3 text-gray-800 text-sm sm:text-base">
             <li className="flex items-start gap-3">
@@ -139,14 +129,15 @@ Message: ${message}
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col">
-              <label className="text-xs sm:text-sm text-gray-700 mb-1">First Name</label>
+              <label className="text-xs sm:text-sm text-gray-700 mb-1">
+                First Name
+              </label>
               <input
                 type="text"
                 placeholder="Your First Name"
                 value={firstName}
-                onChange={handleNameInput(setFirstName)}
-                onBlur={() => setFirstNameTouched(true)}
-                className={inputClass(isFirstNameValid, firstNameTouched)}
+                onChange={(e) => handleNameInput(setFirstName, e.target.value)}
+                className={inputClass(firstNameError)}
                 autoComplete="off"
               />
               {firstNameError && (
@@ -154,14 +145,15 @@ Message: ${message}
               )}
             </div>
             <div className="flex flex-col">
-              <label className="text-xs sm:text-sm text-gray-700 mb-1">Last Name</label>
+              <label className="text-xs sm:text-sm text-gray-700 mb-1">
+                Last Name
+              </label>
               <input
                 type="text"
                 placeholder="Your Last Name"
                 value={lastName}
-                onChange={handleNameInput(setLastName)}
-                onBlur={() => setLastNameTouched(true)}
-                className={inputClass(isLastNameValid, lastNameTouched)}
+                onChange={(e) => handleNameInput(setLastName, e.target.value)}
+                className={inputClass(lastNameError)}
                 autoComplete="off"
               />
               {lastNameError && (
@@ -170,14 +162,15 @@ Message: ${message}
             </div>
           </div>
           <div className="flex flex-col">
-            <label className="text-xs sm:text-sm text-gray-700 mb-1">Company Name</label>
+            <label className="text-xs sm:text-sm text-gray-700 mb-1">
+              Company Name
+            </label>
             <input
               type="text"
               placeholder="Your Company Name"
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
-              onBlur={() => setCompanyNameTouched(true)}
-              className={inputClass(isCompanyNameValid, companyNameTouched)}
+              className={inputClass(companyNameError)}
             />
             {companyNameError && (
               <span className="text-red-500 text-xs mt-1">{companyNameError}</span>
@@ -185,15 +178,16 @@ Message: ${message}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col">
-              <label className="text-xs sm:text-sm text-gray-700 mb-1">Mobile Number</label>
+              <label className="text-xs sm:text-sm text-gray-700 mb-1">
+                Mobile Number
+              </label>
               <input
                 type="text"
                 maxLength={10}
                 placeholder="+91"
                 value={mobileNumber}
-                onChange={handleMobileInput}
-                onBlur={() => setMobileTouched(true)}
-                className={inputClass(isMobileValid, mobileTouched)}
+                onChange={(e) => handleMobileInput(e.target.value)}
+                className={inputClass(mobileError)}
                 autoComplete="off"
               />
               {mobileError && (
@@ -207,8 +201,7 @@ Message: ${message}
                 placeholder="Your Mail Id"
                 value={mailId}
                 onChange={(e) => setMailId(e.target.value)}
-                onBlur={() => setMailTouched(true)}
-                className={inputClass(isMailIdValid, mailTouched)}
+                className={inputClass(mailError)}
                 autoComplete="off"
               />
               {mailError && (
@@ -217,14 +210,15 @@ Message: ${message}
             </div>
           </div>
           <div className="flex flex-col">
-            <label className="text-xs sm:text-sm text-gray-700 mb-1">What can we help you with?</label>
+            <label className="text-xs sm:text-sm text-gray-700 mb-1">
+              What can we help you with?
+            </label>
             <textarea
               rows={4}
               placeholder="Your Message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              onBlur={() => setMessageTouched(true)}
-              className={inputClass(isMessageValid, messageTouched) + " resize-none"}
+              className={inputClass(messageError) + " resize-none"}
             />
             {messageError && (
               <span className="text-red-500 text-xs mt-1">{messageError}</span>
@@ -233,13 +227,11 @@ Message: ${message}
           <button
             type="submit"
             disabled={!isFormValid}
-            className={`mt-1 w-full sm:w-36 text-white py-2 rounded text-base font-medium transition
-              ${
-                isFormValid
-                  ? "bg-[#CB6B2C] hover:bg-[#a55923] cursor-pointer"
-                  : "bg-[#CB6B2C] cursor-not-allowed"
-              }
-            `}
+            className={`mt-1 w-full sm:w-36 text-white py-2 rounded text-base font-medium transition ${
+              isFormValid
+                ? "bg-[#CB6B2C] hover:bg-[#a55923] cursor-pointer"
+                : "bg-[#CB6B2C] cursor-not-allowed"
+            }`}
           >
             Enquire
           </button>
