@@ -59,7 +59,7 @@ const Hero = () => {
             <span className="inline-block w-3 h-3 bg-blue-400 rounded-full mr-2 align-middle" />
             Real-time monitoring for wrist straps, workstations, and grounding systems to prevent ESD events and ensure compliance with global standards.
           </p>
-          <button className="border border-white text-white px-6 py-2 text-base rounded hover:bg-white hover:text-black transition font-medium">
+          <button className="border border-white text-white px-6 py-2 text-base rounded cursor-pointer hover:bg-white hover:text-black transition font-medium">
             Know More
           </button>
         </motion.div>
