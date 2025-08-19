@@ -1,92 +1,46 @@
-import React, { useState } from "react";
+import React from "react";
+import { useForm } from "react-hook-form";
 
 const nameRegex = /^[A-Za-z]+$/;
 const mobileRegex = /^[6-9]\d{9}$/;
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    companyName: "",
-    mobileNumber: "",
-    mailId: "",
-    message: "",
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isValid },
+    watch,
+  } = useForm({
+    mode: "onChange",
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      companyName: "",
+      mobileNumber: "",
+      mailId: "",
+      message: "",
+    },
   });
 
-  const [errors, setErrors] = useState({
-    firstName: "",
-    lastName: "",
-    companyName: "",
-    mobileNumber: "",
-    mailId: "",
-    message: "",
-  });
-
-  const validateField = (name, value) => {
-    switch (name) {
-      case "firstName":
-        if (!value.trim()) return "First Name is required";
-        if (!nameRegex.test(value.trim())) return "Only alphabets allowed";
-        return "";
-      case "lastName":
-        if (!value.trim()) return "Last Name is required";
-        if (!nameRegex.test(value.trim())) return "Only alphabets allowed";
-        return "";
-      case "companyName":
-        if (!value.trim()) return "Company Name is required";
-        return "";
-      case "mobileNumber":
-        if (!value) return "Mobile Number is required";
-        if (!mobileRegex.test(value)) return "Enter valid 10 digit number starting with 6-9";
-        return "";
-      case "mailId":
-        if (!value) return "Email is required";
-        if (!emailRegex.test(value)) return "Enter a valid email address";
-        return "";
-      case "message":
-        if (!value.trim()) return "Message cannot be empty";
-        return "";
-      default:
-        return "";
-    }
+  const onSubmit = (data) => {
+    alert(`Submitted Details:
+First Name: ${data.firstName}
+Last Name: ${data.lastName}
+Company Name: ${data.companyName}
+Mobile Number: ${data.mobileNumber}
+Mail Id: ${data.mailId}
+Message: ${data.message}`);
   };
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    let updatedValue = value;
-    if (name === "mobileNumber") {
-      updatedValue = value.replace(/\D/g, "").slice(0, 10);
-    }
-    setFormData((prev) => ({
-      ...prev,
-      [name]: updatedValue,
-    }));
-    setErrors((prev) => ({
-      ...prev,
-      [name]: validateField(name, updatedValue),
-    }));
-  };
-
-  const isFormValid =
-    Object.values(errors).every((err) => err === "") &&
-    Object.values(formData).every((value) => value !== "");
 
   const inputClass = (error) =>
     `border px-3 py-2 rounded-md focus:ring-2 focus:outline-none text-sm border-black ${
       error ? "border-red-500 focus:ring-red-300" : "focus:ring-[#CB6B2C]/30"
     }`;
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!isFormValid) return;
-    alert(`Submitted Details:
-First Name: ${formData.firstName}
-Last Name: ${formData.lastName}
-Company Name: ${formData.companyName}
-Mobile Number: ${formData.mobileNumber}
-Mail Id: ${formData.mailId}
-Message: ${formData.message}`);
+  const handleMobileInput = (e) => {
+    const filtered = e.target.value.replace(/\D/g, "").slice(0, 10);
+    e.target.value = filtered;
   };
 
   return (
@@ -115,8 +69,9 @@ Message: ${formData.message}`);
             </li>
           </ul>
         </div>
+
         <form
-          onSubmit={handleSubmit}
+          onSubmit={handleSubmit(onSubmit)}
           className="bg-white px-3 py-6 sm:px-6 sm:py-6 rounded-xl flex flex-col gap-4 w-full shadow-md"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -124,88 +79,117 @@ Message: ${formData.message}`);
               <label className="text-xs sm:text-sm text-gray-700 mb-1">First Name</label>
               <input
                 type="text"
-                name="firstName"
                 placeholder="Your First Name"
-                value={formData.firstName}
-                onChange={handleChange}
                 className={inputClass(errors.firstName)}
                 autoComplete="off"
+                {...register("firstName", {
+                  required: "First Name is required",
+                  pattern: {
+                    value: nameRegex,
+                    message: "Only alphabets allowed",
+                  },
+                })}
               />
-              {errors.firstName && <span className="text-red-500 text-xs mt-1">{errors.firstName}</span>}
+              {errors.firstName && (
+                <span className="text-red-500 text-xs mt-1">{errors.firstName.message}</span>
+              )}
             </div>
+
             <div className="flex flex-col">
               <label className="text-xs sm:text-sm text-gray-700 mb-1">Last Name</label>
               <input
                 type="text"
-                name="lastName"
                 placeholder="Your Last Name"
-                value={formData.lastName}
-                onChange={handleChange}
                 className={inputClass(errors.lastName)}
                 autoComplete="off"
+                {...register("lastName", {
+                  required: "Last Name is required",
+                  pattern: {
+                    value: nameRegex,
+                    message: "Only alphabets allowed",
+                  },
+                })}
               />
-              {errors.lastName && <span className="text-red-500 text-xs mt-1">{errors.lastName}</span>}
+              {errors.lastName && (
+                <span className="text-red-500 text-xs mt-1">{errors.lastName.message}</span>
+              )}
             </div>
           </div>
+
           <div className="flex flex-col">
             <label className="text-xs sm:text-sm text-gray-700 mb-1">Company Name</label>
             <input
               type="text"
-              name="companyName"
               placeholder="Your Company Name"
-              value={formData.companyName}
-              onChange={handleChange}
               className={inputClass(errors.companyName)}
+              {...register("companyName", { required: "Company Name is required" })}
             />
-            {errors.companyName && <span className="text-red-500 text-xs mt-1">{errors.companyName}</span>}
+            {errors.companyName && (
+              <span className="text-red-500 text-xs mt-1">{errors.companyName.message}</span>
+            )}
           </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col">
               <label className="text-xs sm:text-sm text-gray-700 mb-1">Mobile Number</label>
               <input
                 type="text"
-                name="mobileNumber"
                 placeholder="+91"
-                value={formData.mobileNumber}
-                onChange={handleChange}
                 className={inputClass(errors.mobileNumber)}
                 autoComplete="off"
+                onInput={handleMobileInput}
+                {...register("mobileNumber", {
+                  required: "Mobile Number is required",
+                  pattern: {
+                    value: mobileRegex,
+                    message: "Enter valid 10 digit number starting with 6-9",
+                  },
+                })}
               />
-              {errors.mobileNumber && <span className="text-red-500 text-xs mt-1">{errors.mobileNumber}</span>}
+              {errors.mobileNumber && (
+                <span className="text-red-500 text-xs mt-1">{errors.mobileNumber.message}</span>
+              )}
             </div>
+
             <div className="flex flex-col">
               <label className="text-xs sm:text-sm text-gray-700 mb-1">Mail Id</label>
               <input
                 type="email"
-                name="mailId"
                 placeholder="Your Mail Id"
-                value={formData.mailId}
-                onChange={handleChange}
                 className={inputClass(errors.mailId)}
                 autoComplete="off"
+                {...register("mailId", {
+                  required: "Email is required",
+                  pattern: {
+                    value: emailRegex,
+                    message: "Enter a valid email address",
+                  },
+                })}
               />
-              {errors.mailId && <span className="text-red-500 text-xs mt-1">{errors.mailId}</span>}
+              {errors.mailId && (
+                <span className="text-red-500 text-xs mt-1">{errors.mailId.message}</span>
+              )}
             </div>
           </div>
+
           <div className="flex flex-col">
             <label className="text-xs sm:text-sm text-gray-700 mb-1">What can we help you with?</label>
             <textarea
               rows={4}
-              name="message"
               placeholder="Your Message"
-              value={formData.message}
-              onChange={handleChange}
               className={inputClass(errors.message) + " resize-none"}
+              {...register("message", { required: "Message cannot be empty" })}
             />
-            {errors.message && <span className="text-red-500 text-xs mt-1">{errors.message}</span>}
+            {errors.message && (
+              <span className="text-red-500 text-xs mt-1">{errors.message.message}</span>
+            )}
           </div>
+
           <button
             type="submit"
-            disabled={!isFormValid}
+            disabled={!isValid}
             className={`mt-1 w-full sm:w-36 text-white py-2 rounded text-base font-medium transition ${
-              isFormValid
-                ? "bg-[#CB6B2C] hover:bg-[#a55923] cursor-pointer"
-                : "bg-[#CB6B2C] cursor-not-allowed"
+              isValid ? "bg-[#CB6B2C] hover:bg-[#a55923] cursor-pointer" : "bg-[#CB6B2C] cursor-not-allowed"
             }`}
           >
             Enquire
